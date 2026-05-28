@@ -1,0 +1,49 @@
+#!/usr/bin/env bash
+
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+VENV_DIR="${SCRIPT_DIR}/venv"
+PYTHON_BIN="python3"
+
+echo "==> Script directory: ${SCRIPT_DIR}"
+
+echo "==> Checking virtual environment"
+if [ ! -f "${VENV_DIR}/bin/activate" ]; then
+    echo "Creating new venv at ${VENV_DIR}"
+    rm -rf "${VENV_DIR}"
+    mkdir -p "${SCRIPT_DIR}"
+    "${PYTHON_BIN}" -m venv "${VENV_DIR}"
+else
+    echo "Using existing venv"
+fi
+
+echo "==> Activating venv"
+
+# shellcheck disable=SC1091
+source "${VENV_DIR}/bin/activate"
+
+echo "==> Installing packages"
+python -m pip install --upgrade pip
+python -m pip install \
+    notebook \
+    jupyterlab \
+    aptly-api-client \
+    ipykernel
+
+echo "==> Registering Jupyter kernel"
+python -m ipykernel install \
+    --user \
+    --name="packtly-jupyter" \
+    --display-name="Python (packtly-jupyter)"
+
+echo
+echo "========================================"
+echo "Installation complete"
+echo "========================================"
+echo
+echo "Activate manually:"
+echo "source ${VENV_DIR}/bin/activate"
+echo
+echo "Start JupyterLab:"
+echo "jupyter lab"
